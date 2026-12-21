@@ -1,167 +1,107 @@
 <!DOCTYPE html>
 <html lang="da">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Sprogtutor Pro</title>
-  <style>
-    body { margin: 0; background: #0f172a; color: #f8fafc; font-family: -apple-system, sans-serif; padding: 16px; padding-bottom: 40px; }
-    .app { max-width: 600px; margin: 0 auto; }
-    .card { background: #1e293b; border-radius: 16px; padding: 18px; margin-bottom: 14px; }
-    h1 { font-size: 1.3rem; margin: 0 0 12px; color: #38bdf8; }
-    select, input, button { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 1rem; margin-bottom: 8px; box-sizing: border-box; }
-    button { background: #334155; border: none; font-weight: bold; cursor: pointer; }
-    .row { display: flex; gap: 8px; }
-    .mic { background: #22c55e; color: #052e16; font-size: 1.1rem; padding: 16px; margin-top: 8px; }
-    .mic.listening { background: #ef4444; color: white; }
-    .phrase { font-size: 1.5rem; font-weight: bold; margin: 12px 0 6px; }
-    .trans { color: #94a3b8; margin-bottom: 12px; }
-    .tip { background: #0f172a; border-left: 4px solid #38bdf8; padding: 10px; border-radius: 6px; font-size: 0.9rem; margin-bottom: 10px; }
-    .pill { display: inline-block; padding: 6px 10px; border-radius: 8px; margin: 3px; font-weight: bold; }
-    .ok { background: #14532d; color: #86efac; }
-    .miss { background: #7f1d1d; color: #fca5a5; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Sprogtutor Pro</title>
+<style>
+body{margin:0;background:#0f172a;color:#f8fafc;font-family:-apple-system,sans-serif;padding:16px}
+.app{max-width:600px;margin:0 auto}
+.card{background:#1e293b;border-radius:16px;padding:18px;margin-bottom:14px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+h1{font-size:1.3rem;margin:0;color:#38bdf8}
+select,input,button{width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:1rem;margin-bottom:8px;box-sizing:border-box}
+button{background:#334155;border:none;font-weight:bold}
+.row{display:flex;gap:8px}
+.mic{background:#22c55e;color:#052e16;font-size:1.1rem;padding:16px;margin-top:8px}
+.mic.listening{background:#ef4444;color:#fff}
+.ctx{background:#33415566;border-radius:8px;padding:10px;font-size:.88rem;margin-top:8px;display:none}
+.phrase{font-size:1.45rem;font-weight:bold;margin:12px 0 6px}
+.trans{color:#94a3b8;margin-bottom:12px}
+.tip{background:#0f172a;border-left:4px solid #38bdf8;padding:10px;border-radius:6px;font-size:.9rem;margin-bottom:10px}
+.pill{display:inline-block;padding:6px 10px;border-radius:8px;margin:3px;font-weight:bold}
+.ok{background:#14532d;color:#86efac}
+.miss{background:#7f1d1d;color:#fca5a5}
+</style>
 </head>
 <body>
 <div class="app">
-  <div class="card">
-    <h1>🎙️ Sprogtutor Pro</h1>
-    <select id="lang" onchange="resetAndRender()">
-      <option value="es-ES">🇪🇸 Spansk (Spanien)</option>
-      <option value="es-MX">🇲🇽 Spansk (Latinamerika)</option>
-      <option value="de-DE">🇩🇪 Tysk (Tyskland)</option>
-    </select>
-    <select id="cat" onchange="resetAndRender()">
-      <option value="udtale">Svære udtalelyde</option>
-      <option value="hverdag">Hverdagssamtale</option>
-      <option value="egne">Mine egne sætninger</option>
-    </select>
-  </div>
-
-  <div class="card">
-    <div class="row">
-      <button type="button" onclick="speak(1.0)">🔊 Normal</button>
-      <button type="button" onclick="speak(0.65)">🐢 Langsom</button>
-      <button type="button" onclick="nextPhrase()">Næste ➡️</button>
-    </div>
-    <div class="phrase" id="target"></div>
-    <div class="trans" id="trans"></div>
-    <div class="tip" id="tip"></div>
-    <button type="button" class="mic" id="micBtn" onclick="startMic()">🎤 Tryk og sig sætningen højt</button>
-    <div id="result" style="display:none; margin-top:12px; background:#0f172a; padding:12px; border-radius:10px;">
-      <strong id="score"></strong>
-      <p id="heard" style="color:#94a3b8; font-size:0.9rem;"></p>
-      <div id="words"></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <strong>➕ Tilføj egen sætning</strong>
-    <input id="newPhrase" placeholder="Skriv spansk eller tysk sætning..." style="margin-top:8px;">
-    <input id="newTrans" placeholder="Dansk oversættelse...">
-    <button type="button" style="background:#38bdf8; color:#0f172a;" onclick="addCustom()">Gem sætning</button>
-  </div>
+<div class="card">
+<div class="top"><h1>🎙️ Sprogtutor Pro</h1><span id="cnt" style="color:#94a3b8;font-weight:bold">1 / 3</span></div>
+<select id="lang" onchange="rst()"><option value="es-ES">🇪🇸 Spansk (Spanien)</option><option value="es-MX">🇲🇽 Spansk (Latinamerika)</option><option value="de-DE">🇩🇪 Tysk (Tyskland)</option></select>
+<select id="cat" onchange="rst()"><option value="udtale">Svære udtalelyde</option><option value="rollespil">Samtale-rollespil</option><option value="hverdag">Hverdagssamtale</option><option value="rejse">Rejse & Restaurant</option><option value="egne">Mine egne sætninger</option></select>
 </div>
-
+<div class="card">
+<div class="row"><button onclick="prv()">⬅️</button><button onclick="spk(1)">🔊 Normal</button><button onclick="spk(.65)">🐢 Langsom</button><button onclick="nxt()">➡️</button></div>
+<div class="ctx" id="ctx"></div>
+<div class="phrase" id="tgt"></div>
+<div class="trans" id="trn"></div>
+<div class="tip" id="tip"></div>
+<button class="mic" id="mic" onclick="rec()">🎤 Tryk og sig sætningen højt</button>
+<div id="res" style="display:none;margin-top:12px;background:#0f172a;padding:12px;border-radius:10px"><strong id="scr"></strong><p id="hrd" style="color:#94a3b8;font-size:.9rem"></p><div id="wrd"></div></div>
+</div>
+<div class="card">
+<strong>➕ Tilføj egen sætning</strong>
+<input id="np" placeholder="Spansk eller tysk sætning..." style="margin-top:8px">
+<input id="nt" placeholder="Dansk oversættelse...">
+<button style="background:#38bdf8;color:#0f172a" onclick="add()">Gem sætning</button>
+</div>
+</div>
 <script>
-  const data = {
-    es: {
-      udtale: [
-        { t: "El perro de San Roque no tiene rabo", d: "San Roques hund har ingen hale", tip: "Rul på dobbelt-R i 'perro' og 'Roque'." },
-        { t: "Quiero cinco cervezas frías por favor", d: "Jeg vil gerne bede om fem kolde øl", tip: "I Spanien lyder 'c' og 'z' som engelsk 'th'." },
-        { t: "La lluvia en Sevilla es una maravilla", d: "Regnen i Sevilla er et vidunder", tip: "Dobbelt-L ('ll') udtales som et blødt 'j'." }
-      ],
-      hverdag: [
-        { t: "¿Qué tal te ha ido el día hoy?", d: "Hvordan er din dag gået i dag?", tip: "'H' er altid stumt på spansk." },
-        { t: "No entiendo lo que quieres decir", d: "Jeg forstår ikke, hvad du mener", tip: "Bind ordene blødt sammen." }
-      ]
-    },
-    de: {
-      udtale: [
-        { t: "Ich möchte bitte ein Brötchen mit Käse", d: "Jeg vil gerne bede om et rundstykke med ost", tip: "Blød 'ch'-lyd i 'ich' og 'möchte'." },
-        { t: "Fünfzig freundliche Frauen fahren Fahrrad", d: "Halvtreds venlige kvinder kører på cykel", tip: "Spids munden som til 'u', mens du siger 'i' for 'ü'." }
-      ],
-      hverdag: [
-        { t: "Können wir uns morgen Nachmittag treffen?", d: "Kan vi mødes i morgen eftermiddag?", tip: "Dyb hals-lyd på 'ch' i 'Nachmittag'." },
-        { t: "Das macht mir überhaupt nichts aus", d: "Det gør mig slet ikke noget", tip: "Tryk på sidste stavelse i 'überhaupt'." }
-      ]
-    }
-  };
-
-  let custom = JSON.parse(localStorage.getItem("myPhrases") || '{"es":[],"de":[]}');
-  let idx = 0;
-
-  function getLang() { return document.getElementById("lang").value.startsWith("es") ? "es" : "de"; }
-  function getList() {
-    const l = getLang(), c = document.getElementById("cat").value;
-    if (c === "egne") return custom[l].length ? custom[l] : [{ t: "Ingen egne sætninger endnu", d: "Tilføj en nedenfor", tip: "Skriv din sætning og tryk Gem." }];
-    return data[l][c];
-  }
-
-  function render() {
-    const list = getList();
-    if (idx >= list.length) idx = 0;
-    document.getElementById("target").textContent = list[idx].t;
-    document.getElementById("trans").textContent = list[idx].d;
-    document.getElementById("tip").textContent = "💡 " + list[idx].tip;
-    document.getElementById("result").style.display = "none";
-  }
-
-  function resetAndRender() { idx = 0; render(); }
-  function nextPhrase() { idx = (idx + 1) % getList().length; render(); }
-
-  function speak(rate) {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(document.getElementById("target").textContent);
-    u.lang = document.getElementById("lang").value;
-    u.rate = rate;
-    window.speechSynthesis.speak(u);
-  }
-
-  function startMic() {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) return alert("Mikrofon er ikke understøttet i denne browser. Brug Safari.");
-    const btn = document.getElementById("micBtn");
-    const rec = new SR();
-    rec.lang = document.getElementById("lang").value;
-    rec.onstart = () => { btn.classList.add("listening"); btn.textContent = "🔴 Lytter... Tal nu"; };
-    rec.onend = () => { btn.classList.remove("listening"); btn.textContent = "🎤 Tryk og sig sætningen højt"; };
-    rec.onerror = (e) => alert("Mikrofonfejl: " + e.error + " (Tjek under Safari -> Webstedsindstillinger, at Mikrofon er sat til Tillad).");
-    rec.onresult = (e) => {
-      const said = e.results[0][0].transcript;
-      const target = document.getElementById("target").textContent;
-      const clean = s => s.toLowerCase().replace(/[.,¿?¡!]/g, "").trim().split(/\s+/);
-      const tWords = clean(target), sWords = clean(said), orig = target.split(/\s+/);
-      let ok = 0, html = "";
-      tWords.forEach((w, i) => {
-        if (sWords.includes(w)) { ok++; html += `<span class="pill ok">${orig[i]}</span>`; }
-        else { html += `<span class="pill miss">${orig[i]}</span>`; }
-      });
-      document.getElementById("score").textContent = "Resultat: " + Math.round((ok / tWords.length) * 100) + "%";
-      document.getElementById("heard").textContent = 'Hørt som: "' + said + '"';
-      document.getElementById("words").innerHTML = html;
-      document.getElementById("result").style.display = "block";
-    };
-    rec.start();
-  }
-
-  function addCustom() {
-    const t = document.getElementById("newPhrase").value.trim();
-    const d = document.getElementById("newTrans").value.trim() || "Egen sætning";
-    if (!t) return;
-    const l = getLang();
-    custom[l].push({ t, d, tip: "Lyt langsomt og gentag." });
-    localStorage.setItem("myPhrases", JSON.stringify(custom));
-    document.getElementById("newPhrase").value = "";
-    document.getElementById("newTrans").value = "";
-    document.getElementById("cat").value = "egne";
-    idx = custom[l].length - 1;
-    render();
-  }
-
-  render();
-</script>
-</body>
-</html>
+const D={
+es:{
+udtale:[
+{t:"El perro de San Roque no tiene rabo",d:"San Roques hund har ingen hale",p:"Rul på dobbelt-R i perro og Roque."},
+{t:"Quiero cinco cervezas frías por favor",d:"Jeg vil gerne bede om fem kolde øl",p:"I Spanien lyder c (før e/i) og z som th."},
+{t:"Jorge trabaja en un jardín gigante",d:"Jorge arbejder i en kæmpe have",p:"J og g (før e/i) er hvæsende h-lyd."}
+],
+rollespil:[
+{c:"☕ Tjener: ¿Qué desea tomar?",t:"Quisiera un café con leche y un vaso de agua",d:"Jeg vil gerne bede om kaffe med mælk og vand",p:"Quisiera udtales ki-sjæ-ra."},
+{c:"🚕 Taxa: ¿A dónde vamos?",t:"Lléveme al centro histórico, por favor",d:"Kør mig til den gamle bydel, tak",p:"Tryk på første stavelse i lléveme."},
+{c:"🏨 Reception: ¿Tiene una reserva?",t:"Sí, tengo una habitación reservada a mi nombre",d:"Ja, jeg har reserveret et værelse",p:"H er altid stumt i habitación."}
+],
+hverdag:[
+{t:"¿Qué tal te ha ido el día hoy?",d:"Hvordan er din dag gået i dag?",p:"H er stumt i ha og hoy."},
+{t:"¿Puedes hablar un poco más despacio?",d:"Kan du tale lidt langsommere?",p:"Tryk på des-PA-cio."},
+{t:"Mañana tengo que levantarme muy temprano",d:"I morgen skal jeg tidligt op",p:"ñ udtales som nj."}
+],
+rejse:[
+{t:"¿Me puede traer la cuenta cuando pueda?",d:"Kan du bringe regningen, når du har tid?",p:"Udtal cuenta som kwen-ta."},
+{t:"¿Cuánto cuesta un billete de ida y vuelta?",d:"Hvad koster en returbillet?",p:"Dobbelt-L i billete lyder som j."},
+{t:"Disculpe, ¿dónde está el baño por favor?",d:"Undskyld, hvor er toilettet?",p:"ñ i baño lyder som ban-jo."}
+]
+},
+de:{
+udtale:[
+{t:"Ich möchte bitte ein Brötchen mit Käse",d:"Jeg vil gerne bede om et rundstykke med ost",p:"Blød ch-lyd i ich og möchte."},
+{t:"Fünfzig freundliche Frauen fahren Fahrrad",d:"Halvtreds venlige kvinder cykler",p:"Spids munden som u, mens du siger i for ü."},
+{t:"Zwischen zwei Zwetschgenzweigen sitzen zwei Schwalben",d:"Mellem to blommegrene sidder to svaler",p:"z er altid ts, og w er dansk v."}
+],
+rollespil:[
+{c:"🍽️ Tjener: Haben Sie schon gewählt?",t:"Ich nehme das Schnitzel mit Bratkartoffeln, bitte",d:"Jeg tager schnitzlen med brasede kartofler",p:"Schnitzel starter med sjn-."},
+{c:"🚉 Billetluge: Wohin möchten Sie?",t:"Eine Fahrkarte nach Berlin, hin und zurück",d:"En billet til Berlin, tur-retur",p:"ch i nach er dyb hals-lyd."},
+{c:"🗺️ Du spørger om vej:",t:"Verzeihung, wie komme ich am besten zum Bahnhof?",d:"Undskyld, hvordan kommer jeg til banegården?",p:"Ver- udtales som fær-."}
+],
+hverdag:[
+{t:"Können wir uns morgen Nachmittag treffen?",d:"Kan vi mødes i morgen eftermiddag?",p:"Dyb hals-lyd på ch i Nachmittag."},
+{t:"Könnten Sie das bitte etwas langsamer sagen?",d:"Kunne De sige det lidt langsommere?",p:"s i Sie og sagen er stemt."},
+{t:"Ich lerne gerade Deutsch und Spanisch",d:"Jeg er i gang med at lære tysk og spansk",p:"eu udtales som dansk øj."}
+],
+rejse:[
+{t:"Ich hätte gern die Speisekarte und ein Wasser",d:"Jeg vil gerne have menukortet og vand",p:"ei udtales som dansk aj."},
+{t:"Können wir bitte getrennt bezahlen?",d:"Kan vi betale hver for sig?",p:"z i bezahlen lyder som ts."},
+{t:"Hat der Zug nach Hamburg heute Verspätung?",d:"Er toget til Hamborg forsinket?",p:"sp i Verspätung er sjp."}
+]
+}
+};
+let C=JSON.parse(localStorage.getItem("myPhrases")||'{"es":[],"de":[]}'),I=0;
+const gL=()=>document.getElementById("lang").value.startsWith("es")?"es":"de";
+const gA=()=>{const l=gL(),c=document.getElementById("cat").value;return c==="egne"?(C[l].length?C[l]:[{t:"Ingen egne sætninger endnu",d:"Tilføj en nedenfor",p:"Skriv og tryk Gem."}]):D[l][c]};
+function rnd(){const a=gA();if(I>=a.length)I=0;if(I<0)I=a.length-1;const x=a[I];document.getElementById("cnt").textContent=(I+1)+" / "+a.length;document.getElementById("tgt").textContent=x.t;document.getElementById("trn").textContent=x.d;document.getElementById("tip").textContent="💡 "+x.p;const b=document.getElementById("ctx");if(x.c){b.style.display="block";b.textContent=x.c}else b.style.display="none";document.getElementById("res").style.display="none"}
+function rst(){I=0;rnd()}
+function nxt(){I=(I+1)%gA().length;rnd()}
+function prv(){I=(I-1+gA().length)%gA().length;rnd()}
+function spk(r){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(document.getElementById("tgt").textContent);u.lang=document.getElementById("lang").value;u.rate=r;window.speechSynthesis.speak(u)}
+function rec(){const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S)return alert("Åbn i Safari.");const b=document.getElementById("mic"),r=new S();r.lang=document.getElementById("lang").value;r.onstart=()=>{b.classList.add("listening");b.textContent="🔴 Lytter... Tal nu"};r.onend=()=>{b.classList.remove("listening");b.textContent="🎤 Tryk og sig sætningen højt"};r.onerror=e=>alert("Fejl: "+e.error);r.onresult=e=>{const s=e.results[0][0].transcript,t=document.getElementById("tgt").textContent,cl=v=>v.toLowerCase().replace(/[.,¿?¡!]/g,"").trim().split(/\s+/),tw=cl(t),sw=cl(s),or=t.split(/\s+/);let ok=0,h="";tw.forEach((w,i)=>{if(sw.includes(w)){ok++;h+=`<span class="pill ok">${or[i]}</span>`}else h+=`<span class="pill miss">${or[i]}</span>`});document.getElementById("scr").textContent="Resultat: "+Math.round((ok/tw.length)*100)+"%";document.getElementById("hrd").textContent='Hørt som: "'+s+'"';document.getElementById("wrd").innerHTML=h;document.getElementById("res").style.display="block"};r.start()}
+function add(){const t=document.getElementById("np").value.trim(),d=document.getElementById("nt").value.trim()||"Egen sætning";if(!t)return;const l=gL();C[l].push({t,d,p:"Lyt langsomt og gentag."});localStorage.setItem("myPhrases",JSON.stringify(C));document.getElementById("np").value="";document.getElementById("nt").value="";document.getElementById("cat").value="egne";I=C[l].length-1;rnd()}
+rnd();</script></body></html>
